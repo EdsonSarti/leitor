@@ -56,7 +56,7 @@ var vivo=null,sessao=0,cameras=[],qual=0,apar=null,aparPreso=0,aparEspera=false;
 try{if('BarcodeDetector' in window)apar=new BarcodeDetector({formats:['qr_code']})}catch(e){}
 function guarda(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){}return ''}
 function fecharVivo(){sessao++;if(vivo)vivo.getTracks().forEach(function(t){t.stop()});vivo=null;$('cam').hidden=true;$('cb').hidden=false}
-function codigoDoQR(t){var m=/[?&]c=(\d{4}[A-Z])(?![0-9A-Z])/i.exec(t)||/^(\d{4}[A-Z])$/i.exec(String(t).trim());return m?m[1].toUpperCase():''}
+function codigoDoQR(t){var m=/[?&](?:ler|c)=(\d{4}[A-Z])(?![0-9A-Z])/i.exec(t)||/^(\d{4}[A-Z])$/i.exec(String(t).trim());return m?m[1].toUpperCase():''}
 function abrirCamera(id){
   if(vivo)vivo.getTracks().forEach(function(t){t.stop()});vivo=null;
   var v={width:{ideal:1920},height:{ideal:1080}};if(id)v.deviceId={exact:id};else v.facingMode={ideal:'environment'};
@@ -100,7 +100,7 @@ function trocarCamera(sozinha){
   var s=++sessao;qual=cameras.length?(qual+1)%cameras.length:0;
   abrirCamera(cameras.length?cameras[qual].deviceId:'').then(function(m){if(s!==sessao){m.getTracks().forEach(function(t){t.stop()});return}ligarVivo(m,s);if(cameras.length>1)$('qm').textContent='Tentando a câmera '+(qual+1)+' de '+cameras.length+'. Um palmo do QR Code, sem mexer.'}).catch(function(e){if(s!==sessao)return;if(cameras.length>1&&voltas<cameras.length*2)trocarCamera(true);else semVivo(e)})}
 
-function ir(c){location.href=SISTEMA+'?parceiro='+comercio+'&c='+c}
+function ir(c){location.href=SISTEMA+'?parceiro='+comercio+'&ler='+c}
 function achou(t){var c=codigoDoQR(t);if(!c){$('qm').textContent='Este QR Code não é de uma carteirinha.';return false}
   if(cameras[qual])guarda('cameraICAMA',cameras[qual].deviceId);if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}
   fecharVivo();$('qm').textContent='Leu '+c+'. Abrindo...';ir(c);return true}
